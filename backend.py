@@ -1,16 +1,25 @@
 """
-========================================================
-backend.py — Beauty Assistant AI (Enhanced Version)
-========================================================
+================================================================
+backend.py — Dyah Beauty AI  (UAS Artificial Intelligence)
+================================================================
+Mata Kuliah : Artificial Intelligence – Semester 4
+Dosen       : Ade Bani Riyan, M.Kom
+Mahasiswa   : Dyah
+
+Deskripsi:
+  Web application chatbot kecantikan berbasis AI yang menggunakan
+  Groq API dengan model Llama 3.3-70B untuk memberikan rekomendasi
+  skincare dan makeup secara personal kepada pengguna.
+
 Cara menjalankan:
-  pip install flask groq flask-cors
+  pip install flask flask-cors groq python-dotenv
   python backend.py
 
-Server akan berjalan di: http://localhost:8080
-========================================================
+Server: http://localhost:8080
+================================================================
 """
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from groq import Groq
 import os
@@ -471,8 +480,88 @@ def tips_harian():
     return jsonify(tips_list[today_index])
 
 
-@app.route("/", methods=["GET"])
+@app.route("/")
 def index():
+    # Serve chatbot HTML langsung dari backend
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "chatbot-widget.html")
+
+
+@app.route("/info-ai", methods=["GET"])
+def info_ai():
+    """
+    Endpoint dokumentasi implementasi AI — untuk keperluan presentasi UAS.
+    Menjelaskan cara kerja integrasi Groq API pada aplikasi ini.
+    """
+    return jsonify({
+        "project": {
+            "nama": "Dyah Beauty AI",
+            "versi": "2.1.0",
+            "deskripsi": "Web application chatbot kecantikan berbasis AI menggunakan Groq API",
+            "mata_kuliah": "Artificial Intelligence – Semester 4",
+            "dosen": "Ade Bani Riyan, M.Kom"
+        },
+        "implementasi_ai": {
+            "provider": "Groq API",
+            "model": MODEL,
+            "alasan_model": "Llama 3.3-70B dipilih karena kemampuan pemahaman konteks tinggi, respons cepat (~1-2 detik), dan gratis untuk development",
+            "cara_integrasi": [
+                "1. User mengirim pertanyaan dari frontend melalui fetch() ke POST /tanya",
+                "2. Backend menerima pesan + riwayat percakapan (maks 20 pesan terakhir)",
+                "3. System prompt disisipkan di awal sebagai instruksi persona AI",
+                "4. Semua pesan dikirim ke Groq API: client.chat.completions.create()",
+                "5. Jawaban AI dikembalikan ke frontend dalam format JSON",
+                "6. Frontend merender teks dengan markdown-lite formatter"
+            ]
+        },
+        "system_prompt": {
+            "tujuan": "Mendefinisikan kepribadian, keahlian, dan batasan AI",
+            "komponen": [
+                "Persona: Beauty expert yang ramah dan supportif",
+                "Domain: Skincare, makeup, bahan aktif, rutinitas perawatan",
+                "Data: Panduan 6 jenis kulit, urutan skincare, tabel bahan aktif",
+                "Produk: Rekomendasi lokal Indonesia (Somethinc, Avoskin, dll)",
+                "Batasan: Sarankan dokter untuk masalah kulit serius"
+            ],
+            "panjang_prompt": f"{len(SYSTEM_PROMPT)} karakter"
+        },
+        "parameter_model": {
+            "max_tokens": 1024,
+            "temperature": 0.55,
+            "top_p": 0.9,
+            "frequency_penalty": 0.1,
+            "penjelasan": {
+                "temperature": "0.55 = sedikit kreatif namun tetap akurat/konsisten",
+                "max_tokens": "1024 = jawaban cukup panjang dan detail",
+                "frequency_penalty": "0.1 = mengurangi pengulangan kata"
+            }
+        },
+        "fitur_aplikasi": [
+            "Chatbot AI real-time dengan riwayat percakapan",
+            "Skin Quiz — analisis jenis kulit dari 4 pertanyaan",
+            "Tips kecantikan harian (rotasi otomatis per hari)",
+            "Dark mode dengan preferensi tersimpan (localStorage)",
+            "Rate limiting (30 req/menit per IP)",
+            "Markdown rendering pada respons AI"
+        ],
+        "endpoints": {
+            "GET  /":            "Halaman utama aplikasi (HTML)",
+            "POST /tanya":       "Kirim pertanyaan ke AI Groq",
+            "POST /skin-quiz":   "Analisis jenis kulit dari jawaban kuis",
+            "GET  /tips-harian": "Tips kecantikan hari ini",
+            "GET  /health":      "Status server & API key",
+            "GET  /info-ai":     "Dokumentasi implementasi AI (halaman ini)"
+        },
+        "teknologi": {
+            "backend":  "Python 3.10+ / Flask 3.0 / Flask-CORS",
+            "ai_model": "Llama 3.3-70B via Groq API",
+            "frontend": "HTML5 / CSS3 / Vanilla JavaScript",
+            "font":     "Google Fonts – Poppins"
+        }
+    })
+
+
+@app.route("/info")
+def info():
     return jsonify({
         "name": "Dyah Beauty AI Backend",
         "version": "2.1.0",
@@ -480,7 +569,8 @@ def index():
             "POST /tanya":       "Kirim pertanyaan ke AI",
             "POST /skin-quiz":   "Analisis jenis kulit dari jawaban kuis",
             "GET  /tips-harian": "Dapatkan tips kecantikan hari ini",
-            "GET  /health":      "Cek status server"
+            "GET  /health":      "Cek status server",
+            "GET  /info-ai":     "Dokumentasi implementasi AI"
         }
     })
 
@@ -489,19 +579,24 @@ def index():
 # JALANKAN SERVER
 # ============================================================
 if __name__ == "__main__":
-    print("\n" + "="*55)
-    print("  ✨  Dyah Beauty AI Backend  v2.0")
-    print("="*55)
+    print("\n" + "="*60)
+    print("  ✨  Dyah Beauty AI  —  UAS Artificial Intelligence")
+    print("="*60)
+    print(f"  Dosen : Ade Bani Riyan, M.Kom")
+    print(f"  Model : {MODEL}")
 
     if not api_key:
-        print("\n⚠️  PERINGATAN: GROQ_API_KEY belum diset!")
-        print("   Windows : set GROQ_API_KEY=gsk_xxx...")
-        print("   Linux   : export GROQ_API_KEY='gsk_xxx...'")
+        print("\n  ⚠️  GROQ_API_KEY belum diset!")
+        print("     Buat file .env dan isi: GROQ_API_KEY=gsk_xxx...")
     else:
-        print(f"\n✅ API Key terdeteksi.")
+        masked = api_key[:8] + "..." + api_key[-4:]
+        print(f"\n  ✅  API Key : {masked}")
 
-    print(f"\n🚀 Server berjalan di: http://localhost:8080")
-    print(f"📋 Model AI         : {MODEL}")
-    print(f"🛑 Tekan Ctrl+C untuk menghentikan\n")
+    print(f"\n  🚀  Buka di browser : http://localhost:8080")
+    print(f"  📋  Dokumentasi AI  : http://localhost:8080/info-ai")
+    print(f"  🔧  Health check    : http://localhost:8080/health")
+    print(f"\n  Tekan Ctrl+C untuk menghentikan server")
+    print("="*60 + "\n")
 
     app.run(debug=True, host="0.0.0.0", port=8080)
+

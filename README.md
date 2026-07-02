@@ -1,31 +1,86 @@
 # ✨ Dyah Beauty AI — Chatbot Kecantikan Berbasis AI
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10+-blue?logo=python" />
-  <img src="https://img.shields.io/badge/Flask-3.0-green?logo=flask" />
-  <img src="https://img.shields.io/badge/Groq-Llama%203.3-orange" />
-  <img src="https://img.shields.io/badge/License-MIT-pink" />
+  <img src="https://img.shields.io/badge/Mata%20Kuliah-Artificial%20Intelligence-pink?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Semester-4-purple?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Groq%20API-Llama%203.3--70B-orange?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Python-Flask-blue?style=flat-square"/>
 </p>
 
-> Asisten kecantikan virtual bertenaga AI yang membantu pengguna menemukan skincare routine dan rekomendasi makeup yang tepat sesuai jenis kulit — **gratis dan 24/7**.
+> **UAS Artificial Intelligence – Semester 4**  
+> Dosen: Ade Bani Riyan, M.Kom  
+> Mahasiswa: Dyah
 
 ---
 
-## 🌸 Fitur Unggulan
+## 🎯 Latar Belakang & Tujuan
+
+Banyak pengguna, terutama perempuan muda, kesulitan menentukan produk skincare dan makeup yang cocok untuk jenis kulit mereka. Informasi di internet seringkali membingungkan dan tidak personal.
+
+**Dyah Beauty AI** hadir sebagai solusi: chatbot berbasis AI yang berperan seperti seorang beauty expert pribadi — memberikan rekomendasi yang personal, akurat, dan mudah dipahami, tersedia 24/7 secara gratis.
+
+---
+
+## 🤖 Implementasi AI dengan Groq API
+
+### Model yang Digunakan
+**Llama 3.3-70B-Versatile** via Groq API
+
+Alasan pemilihan:
+- Kemampuan pemahaman bahasa Indonesia yang baik
+- Respons cepat (~1-2 detik) berkat Groq's LPU hardware
+- Gratis untuk development/testing
+- Context window besar untuk percakapan panjang
+
+### Cara Integrasi
+
+```
+User → Frontend (HTML/JS) → POST /tanya → Flask Backend → Groq API → Jawaban AI → User
+```
+
+```python
+# Contoh pemanggilan Groq API di backend.py
+response = client.chat.completions.create(
+    model="llama-3.3-70b-versatile",
+    messages=[
+        {"role": "system", "content": SYSTEM_PROMPT},  # Instruksi persona AI
+        {"role": "user",   "content": pesan_pengguna}
+    ],
+    max_tokens=1024,
+    temperature=0.55,
+    top_p=0.9,
+    frequency_penalty=0.1
+)
+jawaban = response.choices[0].message.content
+```
+
+### Parameter AI & Alasannya
+
+| Parameter | Nilai | Alasan |
+|-----------|-------|--------|
+| `temperature` | 0.55 | Sedikit kreatif tapi tetap akurat & konsisten |
+| `max_tokens` | 1024 | Jawaban cukup panjang dan detail |
+| `top_p` | 0.9 | Variasi kata yang natural |
+| `frequency_penalty` | 0.1 | Mengurangi pengulangan kata |
+
+### System Prompt
+System prompt (~4.000 karakter) mendefinisikan:
+- **Persona**: Beauty expert yang ramah, supportif, dan informatif
+- **Domain knowledge**: Panduan 6 jenis kulit, urutan skincare, tabel bahan aktif
+- **Rekomendasi produk**: Brand lokal Indonesia (Somethinc, Avoskin, Skintific, dll)
+- **Batasan**: Sarankan dokter untuk masalah kulit serius, hindari produk berbahaya
+
+---
+
+## 🌸 Fitur Aplikasi
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| 🤖 **AI Cerdas** | Powered by Llama 3.3-70B via Groq API — respons cepat & akurat |
-| 💬 **Chat Natural** | Percakapan dalam Bahasa Indonesia yang santai & informatif |
-| 🧴 **Skincare Expert** | Rekomendasi berdasarkan 6 jenis kulit (berminyak, kering, kombinasi, sensitif, normal, acne-prone) |
-| 💄 **Makeup Guide** | Tips dari natural everyday hingga glam & K-beauty |
-| 🔬 **Ingredient Checker** | Penjelasan bahan aktif & kombinasi yang tidak boleh dicampur |
-| 💰 **Budget Beauty** | Rekomendasi produk lokal Indonesia yang terjangkau |
-| 🌙 **Dark Mode** | Toggle dark/light mode dengan preferensi tersimpan |
-| 📱 **Responsive** | Optimal di desktop, tablet, dan mobile |
-| 📊 **Skin Quiz** | Kuis interaktif untuk menentukan jenis kulit |
-| ⏱️ **Rate Limiting** | Perlindungan dari abuse (30 req/menit per IP) |
-| 📝 **History** | Riwayat percakapan tersimpan dalam sesi |
+| 💬 **Chatbot AI** | Real-time chat dengan Llama 3.3-70B, mendukung riwayat percakapan |
+| 🔍 **Skin Quiz** | 4 pertanyaan → analisis jenis kulit → rekomendasi awal |
+| 💡 **Tips Harian** | Tips kecantikan otomatis rotasi tiap hari |
+| 🌙 **Dark Mode** | Toggle tema gelap/terang, tersimpan di localStorage |
+| 📱 **Responsive** | Optimal di semua ukuran layar |
 
 ---
 
@@ -33,9 +88,10 @@
 
 ```
 chatbot-Dyah/
-├── backend.py          # Flask API server
-├── chatbot-widget.html # Frontend (single-page app)
+├── backend.py          # Flask API + integrasi Groq API
+├── chatbot-widget.html # Frontend single-page application
 ├── requirements.txt    # Python dependencies
+├── .env                # API key (tidak di-commit ke Git)
 ├── .env.example        # Template environment variables
 ├── .gitignore          # Git ignore rules
 └── README.md           # Dokumentasi ini
@@ -45,146 +101,73 @@ chatbot-Dyah/
 
 ## 🚀 Cara Menjalankan
 
-### 1. Clone Repository
-
+### 1. Install Dependencies
 ```bash
-git clone https://github.com/<username>/chatbot-Dyah.git
-cd chatbot-Dyah
+pip install flask flask-cors groq python-dotenv
 ```
 
-### 2. Buat Virtual Environment
-
-```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
-
-# Linux / Mac
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Setup API Key
-
-```bash
-# Salin template environment
-copy .env.example .env    # Windows
-cp .env.example .env      # Linux/Mac
-
-# Edit file .env dan isi GROQ_API_KEY
-# Dapatkan API key gratis di: https://console.groq.com
-```
-
-Isi file `.env`:
+### 2. Setup API Key
+Buat file `.env`:
 ```
 GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
+Dapatkan API key gratis di: **https://console.groq.com**
 
-### 5. Jalankan Server
-
+### 3. Jalankan Server
 ```bash
 python backend.py
 ```
 
-Server berjalan di: **http://localhost:8080**
-
-### 6. Buka Frontend
-
-Buka file `chatbot-widget.html` di browser, atau serve dengan:
-
-```bash
-# Python built-in server
-python -m http.server 5500
-# Buka: http://localhost:5500/chatbot-widget.html
-```
+### 4. Buka Aplikasi
+Buka browser → **http://localhost:8080**
 
 ---
 
 ## 🔌 API Endpoints
 
-### `POST /tanya`
-Kirim pertanyaan ke AI.
+| Method | Endpoint | Fungsi |
+|--------|----------|--------|
+| GET | `/` | Halaman utama aplikasi |
+| POST | `/tanya` | Kirim pertanyaan ke AI |
+| POST | `/skin-quiz` | Analisis jenis kulit |
+| GET | `/tips-harian` | Tips kecantikan hari ini |
+| GET | `/health` | Status server |
+| GET | `/info-ai` | **Dokumentasi implementasi AI** |
 
-**Request:**
-```json
-{
-  "pesan": "Rekomendasikan skincare untuk kulit berminyak",
-  "riwayat": [
-    {"role": "user", "content": "pesan sebelumnya"},
-    {"role": "assistant", "content": "jawaban sebelumnya"}
-  ]
-}
-```
+---
 
-**Response:**
-```json
-{
-  "jawaban": "Untuk kulit berminyak, kamu bisa coba...",
-  "tokens_used": 245,
-  "response_time": 1.23
-}
-```
+## 🔐 Keamanan & Best Practices
 
-### `GET /health`
-Cek status server.
-
-```json
-{
-  "status": "ok",
-  "model": "llama-3.3-70b-versatile",
-  "timestamp": "2025-06-26T10:00:00",
-  "api_key_set": true
-}
-```
+- API Key disimpan di `.env`, tidak pernah di-commit ke Git
+- Rate limiting per IP: 30 request/menit
+- Input sanitization & validasi panjang pesan (maks 2000 karakter)
+- Riwayat percakapan dibatasi 20 pesan (efisiensi token)
+- Error handling bertingkat (API error, network error, timeout)
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Backend:** Python 3.10+, Flask 3.0, Flask-CORS
-- **AI Model:** Llama 3.3-70B (via Groq API)
-- **Frontend:** HTML5, CSS3 (CSS Variables, Flexbox, Grid), Vanilla JavaScript
-- **Font:** Google Fonts — Poppins
+- **Backend**: Python 3.10+, Flask 3.0, Flask-CORS
+- **AI**: Groq API — Llama 3.3-70B-Versatile
+- **Frontend**: HTML5, CSS3 (CSS Variables, Grid, Flexbox), Vanilla JavaScript
+- **Font**: Google Fonts — Poppins
 
 ---
 
-## 📦 Dependencies
+## 📋 Presentasi UAS
 
-```
-flask==3.0.3
-flask-cors==4.0.1
-groq==0.9.0
-python-dotenv==1.0.1
-```
+Materi yang siap dijelaskan:
+- ✅ Latar belakang & tujuan aplikasi
+- ✅ Permasalahan yang diselesaikan AI (rekomendasi kecantikan personal)
+- ✅ Integrasi Groq API (lihat `backend.py` baris 292-370)
+- ✅ Demo fitur: chatbot, skin quiz, tips harian
+- ✅ Struktur project & source code
+- ✅ System prompt & parameter model
+- ✅ Kendala & solusi (CORS → serve HTML dari Flask)
 
----
-
-## 🔐 Keamanan
-
-- API Key disimpan di environment variable (`.env`), **tidak** di-commit ke Git
-- Rate limiting per IP (30 request/menit)
-- Input sanitization & validasi panjang pesan
-- Riwayat percakapan dibatasi 20 pesan terakhir
+**Dokumentasi API lengkap**: http://localhost:8080/info-ai
 
 ---
 
-## 👩‍💻 Developer
-
-**Dyah** — Mahasiswa Politeknik SCI  
-Dibuat untuk membantu pengguna Indonesia menemukan produk kecantikan yang tepat.
-
----
-
-## 📄 Lisensi
-
-MIT License — bebas digunakan dan dimodifikasi dengan mencantumkan kredit.
-
----
-
-<p align="center">Dibuat dengan ♥ untuk kecantikanmu 💕</p>
+<p align="center">Dibuat dengan ♥ untuk UAS AI Semester 4 💕</p>
