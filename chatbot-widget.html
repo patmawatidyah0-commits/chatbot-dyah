@@ -60,12 +60,9 @@
 
     /* ── HERO ── */
     .hero { display:flex; flex-direction:column; align-items:center; text-align:center;
-      padding:80px 24px 64px; position:relative; overflow:hidden; }
-    .blob { position:absolute; border-radius:50%; filter:blur(80px); pointer-events:none; z-index:0; }
-    .blob-1 { width:560px; height:560px; top:-160px; left:-160px;
-      background:radial-gradient(circle,rgba(233,30,140,.15),transparent 70%); }
-    .blob-2 { width:420px; height:420px; bottom:-100px; right:-100px;
-      background:radial-gradient(circle,rgba(240,98,146,.12),transparent 70%); }
+      padding:64px 24px 56px; position:relative;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(233,30,140,.10) 0%, transparent 70%); }
+    .blob { display:none; }
     .hero > * { position:relative; z-index:1; }
     .hero-badge { display:inline-flex; align-items:center; gap:6px;
       background:linear-gradient(135deg,var(--pink-pale),#ffe0eb); color:var(--pink-deep);
@@ -191,6 +188,9 @@
     .msg.bot strong { color:var(--pink-deep); }
     .msg.bot ul,.msg.bot ol { padding-left:17px; margin:3px 0; }
     .msg.bot li { margin-bottom:3px; }
+    /* cursor streaming */
+    .cursor { display:inline-block; color:var(--pink-main); animation:blink .7s infinite; font-weight:300; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
     .msg-time { font-size:9px; opacity:.5; margin-top:4px; }
     .msg.bot .msg-time { text-align:left; }
     .msg.user .msg-time { text-align:right; }
@@ -207,10 +207,19 @@
     /* quick replies */
     #quickReplies { display:flex; flex-wrap:wrap; gap:6px; padding:9px 13px 11px;
       background:var(--pink-ultra); border-top:1px solid var(--border); }
+    #quickReplies.hidden { display:none; }
     .qr { background:var(--white); color:var(--pink-deep); border:1.5px solid var(--pink-light);
       border-radius:18px; padding:5px 11px; font-size:11.5px; font-family:inherit;
       cursor:pointer; font-weight:500; white-space:nowrap; transition:all .15s; }
     .qr:hover { background:var(--pink-pale); border-color:var(--pink-mid); transform:translateY(-1px); }
+    /* tombol munculin QR lagi */
+    #showQrBar { display:none; padding:7px 13px; background:var(--pink-ultra);
+      border-top:1px solid var(--border); }
+    #showQrBar.visible { display:block; }
+    #showQrBtn { background:none; border:1.5px dashed var(--pink-light); border-radius:18px;
+      padding:5px 14px; font-size:11.5px; font-family:inherit; color:var(--text-muted);
+      cursor:pointer; transition:all .15s; width:100%; text-align:center; }
+    #showQrBtn:hover { border-color:var(--pink-main); color:var(--pink-main); background:var(--pink-pale); }
 
     /* input */
     #chatInputWrap { padding:11px 13px; background:var(--white); border-top:1px solid var(--border); flex-shrink:0; }
@@ -247,10 +256,6 @@
     <div class="logo-icon">✨</div>Dyah Beauty AI
   </a>
   <nav>
-    <a href="#tips">Tips</a>
-    <a href="#quiz">Skin Quiz</a>
-    <a href="#fitur">Fitur</a>
-    <a href="#tentang">📚 UAS</a>
   </nav>
   <div class="nav-actions">
     <button class="dark-toggle" id="darkToggle" onclick="toggleDark()">🌙</button>
@@ -359,110 +364,7 @@
   </div>
 </div>
 
-<!-- TENTANG PROJECT (UAS) -->
-<div id="tentang" style="background:var(--white);border-top:1px solid var(--border);padding:48px 40px;transition:background var(--t);">
-  <div style="max-width:1100px;margin:0 auto;">
-    <div class="section-title">
-      <h2>📚 Tentang Project UAS</h2>
-      <p>Implementasi AI menggunakan Groq API — Mata Kuliah Artificial Intelligence Semester 4</p>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-bottom:32px;">
-      <div class="card" style="text-align:left;">
-        <span class="icon">🎯</span>
-        <h3>Latar Belakang</h3>
-        <p>Banyak pengguna kesulitan menentukan produk skincare & makeup yang sesuai jenis kulit. Aplikasi ini hadir sebagai solusi AI-powered beauty advisor yang personal dan gratis.</p>
-      </div>
-      <div class="card" style="text-align:left;">
-        <span class="icon">🤖</span>
-        <h3>Implementasi AI</h3>
-        <p>Menggunakan <strong>Groq API</strong> dengan model <strong>Llama 3.3-70B</strong>. AI diberi system prompt berisi pengetahuan kecantikan lengkap untuk menjawab pertanyaan secara akurat.</p>
-      </div>
-      <div class="card" style="text-align:left;">
-        <span class="icon">⚙️</span>
-        <h3>Tech Stack</h3>
-        <p><strong>Backend:</strong> Python + Flask<br><strong>AI:</strong> Groq API (Llama 3.3-70B)<br><strong>Frontend:</strong> HTML5 + CSS3 + JavaScript<br><strong>Deploy:</strong> localhost:8080</p>
-      </div>
-    </div>
-
-    <!-- Alur kerja AI -->
-    <div style="background:var(--pink-ultra);border:1px solid var(--border);border-radius:var(--radius-md);padding:28px;">
-      <h3 style="font-size:15px;font-weight:700;color:var(--text-dark);margin-bottom:18px;">🔄 Alur Kerja Integrasi Groq API</h3>
-      <div style="display:flex;flex-wrap:wrap;gap:0;align-items:center;justify-content:center;">
-        <div style="text-align:center;padding:12px 16px;background:var(--white);border-radius:12px;border:1px solid var(--border);min-width:120px;">
-          <div style="font-size:24px;margin-bottom:4px;">👤</div>
-          <div style="font-size:11.5px;font-weight:600;color:var(--text-dark);">User</div>
-          <div style="font-size:10.5px;color:var(--text-muted);">Kirim pertanyaan</div>
-        </div>
-        <div style="font-size:18px;color:var(--pink-mid);padding:0 8px;">→</div>
-        <div style="text-align:center;padding:12px 16px;background:var(--white);border-radius:12px;border:1px solid var(--border);min-width:120px;">
-          <div style="font-size:24px;margin-bottom:4px;">🌐</div>
-          <div style="font-size:11.5px;font-weight:600;color:var(--text-dark);">Frontend</div>
-          <div style="font-size:10.5px;color:var(--text-muted);">fetch() POST /tanya</div>
-        </div>
-        <div style="font-size:18px;color:var(--pink-mid);padding:0 8px;">→</div>
-        <div style="text-align:center;padding:12px 16px;background:var(--white);border-radius:12px;border:1px solid var(--border);min-width:120px;">
-          <div style="font-size:24px;margin-bottom:4px;">🐍</div>
-          <div style="font-size:11.5px;font-weight:600;color:var(--text-dark);">Flask Backend</div>
-          <div style="font-size:10.5px;color:var(--text-muted);">Validasi + rate limit</div>
-        </div>
-        <div style="font-size:18px;color:var(--pink-mid);padding:0 8px;">→</div>
-        <div style="text-align:center;padding:12px 16px;background:linear-gradient(135deg,var(--pink-main),var(--pink-mid));border-radius:12px;min-width:120px;">
-          <div style="font-size:24px;margin-bottom:4px;">🤖</div>
-          <div style="font-size:11.5px;font-weight:700;color:white;">Groq API</div>
-          <div style="font-size:10.5px;color:rgba(255,255,255,.85);">Llama 3.3-70B</div>
-        </div>
-        <div style="font-size:18px;color:var(--pink-mid);padding:0 8px;">→</div>
-        <div style="text-align:center;padding:12px 16px;background:var(--white);border-radius:12px;border:1px solid var(--border);min-width:120px;">
-          <div style="font-size:24px;margin-bottom:4px;">💬</div>
-          <div style="font-size:11.5px;font-weight:600;color:var(--text-dark);">Jawaban AI</div>
-          <div style="font-size:10.5px;color:var(--text-muted);">Ditampilkan ke user</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Parameter AI -->
-    <div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
-      <div style="background:var(--pink-ultra);border:1px solid var(--border);border-radius:12px;padding:16px;">
-        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Model</div>
-        <div style="font-size:13.5px;font-weight:700;color:var(--text-dark);">Llama 3.3-70B</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">via Groq API</div>
-      </div>
-      <div style="background:var(--pink-ultra);border:1px solid var(--border);border-radius:12px;padding:16px;">
-        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Temperature</div>
-        <div style="font-size:13.5px;font-weight:700;color:var(--text-dark);">0.55</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Kreatif tapi tetap akurat</div>
-      </div>
-      <div style="background:var(--pink-ultra);border:1px solid var(--border);border-radius:12px;padding:16px;">
-        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Max Tokens</div>
-        <div style="font-size:13.5px;font-weight:700;color:var(--text-dark);">1024</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Jawaban lengkap & detail</div>
-      </div>
-      <div style="background:var(--pink-ultra);border:1px solid var(--border);border-radius:12px;padding:16px;">
-        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Context Window</div>
-        <div style="font-size:13.5px;font-weight:700;color:var(--text-dark);">20 pesan</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Riwayat percakapan</div>
-      </div>
-      <div style="background:var(--pink-ultra);border:1px solid var(--border);border-radius:12px;padding:16px;">
-        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Rate Limit</div>
-        <div style="font-size:13.5px;font-weight:700;color:var(--text-dark);">30 req/menit</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Per IP address</div>
-      </div>
-      <div style="background:var(--pink-ultra);border:1px solid var(--border);border-radius:12px;padding:16px;">
-        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">System Prompt</div>
-        <div style="font-size:13.5px;font-weight:700;color:var(--text-dark);">~4.000 karakter</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Persona + domain knowledge</div>
-      </div>
-    </div>
-
-    <div style="margin-top:16px;text-align:center;">
-      <a href="/info-ai" target="_blank" class="btn-secondary" style="font-size:13px;padding:10px 22px;">
-        📋 Lihat Dokumentasi Lengkap API
-      </a>
-    </div>
-  </div>
-</div>
-
-<footer>© 2025 <strong>Dyah Beauty AI</strong> — Dibuat dengan <span>♥</span> untuk kecantikanmu &nbsp;|&nbsp; Powered by Llama 3.3 &nbsp;|&nbsp; <a href="/info-ai" target="_blank" style="color:var(--pink-main);text-decoration:none;">📋 Dokumentasi AI</a></footer>
+<footer>© 2025 <strong>Dyah Beauty AI</strong> — Dibuat dengan <span>♥</span> untuk kecantikanmu &nbsp;|&nbsp; Powered by Llama 3.3</footer>
 
 <!-- CHAT BUTTON -->
 <button id="chatBtn" onclick="toggleChat()" title="Beauty AI Chat">
@@ -490,6 +392,9 @@
     <button class="qr" onclick="send('Cara merawat kulit sensitif')">🌸 Sensitif</button>
     <button class="qr" onclick="send('Urutan pemakaian skincare yang benar')">📋 Urutan</button>
     <button class="qr" onclick="send('Bahan aktif yang tidak boleh dicampur?')">⚗️ Ingredient</button>
+  </div>
+  <div id="showQrBar">
+    <button id="showQrBtn" onclick="toggleQR()">💡 Saran Pertanyaan</button>
   </div>
   <div id="chatInputWrap">
     <div class="input-row">
@@ -597,10 +502,6 @@ function clearChat(){
 /* ── add message ── */
 function addMsg(type, text){
   const msgs = document.getElementById("chatMsgs");
-
-  // simpan posisi scroll sekarang
-  const atBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 60;
-
   const div = document.createElement("div");
   div.className = "msg "+type;
   const body = document.createElement("div");
@@ -611,9 +512,7 @@ function addMsg(type, text){
   t.textContent = new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
   div.appendChild(t);
   msgs.appendChild(div);
-
-  // scroll ke bawah HANYA jika user sudah di bawah (tidak ganggu kalau lagi baca atas)
-  if(atBottom) msgs.scrollTop = msgs.scrollHeight;
+  // tidak auto scroll — user scroll sendiri
   return div;
 }
 
@@ -638,6 +537,21 @@ function showTyping(){
 }
 function hideTyping(){ const el=document.getElementById("typing"); if(el) el.remove(); }
 
+/* ── toggle quick replies ── */
+function toggleQR(){
+  const qr   = document.getElementById("quickReplies");
+  const bar  = document.getElementById("showQrBar");
+  const btn  = document.getElementById("showQrBtn");
+  const open = qr.classList.contains("hidden");
+  if(open){
+    qr.classList.remove("hidden");
+    bar.classList.remove("visible");
+  } else {
+    qr.classList.add("hidden");
+    bar.classList.add("visible");
+  }
+}
+
 /* ── kirim pesan ── */
 async function send(direct){
   if(busy) return;
@@ -653,9 +567,9 @@ async function send(direct){
   showTyping();
   history.push({role:"user", content:pesan});
 
-  // sembunyikan quick replies setelah pesan pertama user
-  const qr = document.getElementById("quickReplies");
-  if(qr && history.filter(h=>h.role==="user").length > 1) qr.style.display="none";
+  // sembunyikan quick replies, tampilkan tombol "Saran Pertanyaan"
+  document.getElementById("quickReplies").classList.add("hidden");
+  document.getElementById("showQrBar").classList.add("visible");
 
   try{
     const res = await fetch(API+"/tanya",{
@@ -666,7 +580,8 @@ async function send(direct){
     const data = await res.json();
     hideTyping();
     if(res.ok && data.jawaban){
-      addMsg("bot", data.jawaban);
+      // Streaming effect — ketik kata per kata
+      await streamMsg(data.jawaban);
       history.push({role:"assistant", content:data.jawaban});
     } else {
       addMsg("err","⚠️ "+(data.error||"Ada kendala, coba lagi ya 🙏"));
@@ -680,6 +595,47 @@ async function send(direct){
   }
   busy=false; sendBtn.disabled=false; input.focus();
 }
+
+/* ── streaming effect (ketik kata per kata) ── */
+async function streamMsg(fullText){
+  const msgs = document.getElementById("chatMsgs");
+
+  // Buat bubble kosong dulu
+  const div  = document.createElement("div");
+  div.className = "msg bot";
+  const body = document.createElement("div");
+  body.className = "stream-body";
+  div.appendChild(body);
+  const t = document.createElement("div");
+  t.className = "msg-time";
+  t.textContent = new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  div.appendChild(t);
+  msgs.appendChild(div);
+
+  // Pecah jadi kata-kata
+  const words = fullText.split(" ");
+  let current = "";
+
+  for(let i = 0; i < words.length; i++){
+    current += (i === 0 ? "" : " ") + words[i];
+    body.innerHTML = fmt(current) + '<span class="cursor">▌</span>';
+
+    // Delay lebih lambat dan natural
+    const word = words[i];
+    const delay = word.endsWith(".") || word.endsWith("!") || word.endsWith("?")
+      ? 160
+      : word.endsWith(",") || word.endsWith(":") || word.endsWith(";")
+      ? 90
+      : word.includes("\n") ? 120
+      : 48;
+    await sleep(delay);
+  }
+
+  // Hapus cursor, render final
+  body.innerHTML = fmt(fullText);
+}
+
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
 
 function updateCount(){
   const v = document.getElementById("chatInput").value.length;
